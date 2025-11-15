@@ -19,6 +19,8 @@ from lerobot.utils.visualization_utils import init_rerun, log_rerun_data
 from lerobot.model.SO101Robot import SO101Kinematics
 from lerobot.teleoperators.keyboard.teleop_keyboard import KeyboardTeleop, KeyboardTeleopConfig
 
+import argparse
+
 # Keymaps (semantic action: key)
 LEFT_KEYMAP = {
     'shoulder_pan+': 'q', 'shoulder_pan-': 'e',
@@ -380,19 +382,23 @@ class SimpleTeleopArm:
         return action
     
 
-def main():
+def main(args):
     # Teleop parameters
     FPS = 50
     # ip = "192.168.1.123"  # This is for zmq connection
-    ip = "localhost"  # This is for local/wired connection
-    robot_name = "my_xlerobot_pc"
+    #ip = "localhost"  # This is for local/wired connection
+    # robot_name = "my_xlerobot_pc"
 
     # For zmq connection
     # robot_config = XLerobotClientConfig(remote_ip=ip, id=robot_name)
     # robot = XLerobotClient(robot_config)    
 
     # For local/wired connection
-    robot_config = XLerobotConfig()
+    robot_config = XLerobotConfig(
+        port1="/dev/ttyACM0", 
+        port2="/dev/ttyACM1",
+        id=args.robot_id
+    )
     robot = XLerobot(robot_config)
     
     try:
@@ -481,4 +487,10 @@ def main():
         print("Teleoperation ended.")
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--robot_id", type=str, default="my_xlerobot_pc", help="Robot ID")
+    parser.add_argument("--port1", type=str, default="/dev/ttyACM0", help="Port for the first device")
+    parser.add_argument("--port2", type=str, default="/dev/ttyACM1", help="Port for the second device")
+    args = parser.parse_args()
+
+    main(args)
